@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản Lý Việc Làm (CRUD Mock API)</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Xem phần 2: CSS đã thiết kế lại */
+      /* Reset cơ bản */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif; /* Sử dụng font hiện đại */
+        background-color: #f4f7f6; /* Màu nền nhẹ nhàng */
+        color: #333;
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 20px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        color: #007bff; /* Màu chủ đạo */
+        margin-bottom: 30px;
+        font-weight: 700;
+      }
+
+      h2 {
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 10px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        color: #34495e;
+        font-weight: 600;
+      }
+
+      /* --- FORM STYLES --- */
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #555;
+      }
+
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus,
+      textarea:focus {
+        border-color: #007bff;
+        outline: none;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .form-group-inline {
+        display: flex;
+        gap: 20px;
+      }
+
+      .form-group-inline .form-group {
+        flex: 1;
+      }
+
+      /* --- BUTTON STYLES --- */
+      .btn {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background-color 0.3s, transform 0.1s;
+        margin: 5px 0;
+        display: inline-block; /* Quan trọng cho các nút sửa/xóa */
+      }
+
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+        width: 100%; /* Cho nút submit */
+        margin-top: 15px;
+      }
+
+      .btn-primary:hover {
+        background-color: #0056b3;
+        transform: translateY(-1px);
+      }
+
+      /* Nút Sửa/Xóa */
+      .btn-edit {
+        background-color: #ffc107;
+        color: #333;
+      }
+      .btn-edit:hover {
+        background-color: #e0a800;
+      }
+
+      .btn-delete {
+        background-color: #dc3545;
+        color: white;
+      }
+      .btn-delete:hover {
+        background-color: #bd2130;
+      }
+
+      /* --- JOB LIST STYLES (Card Layout) --- */
+      .job-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .job-item {
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-left: 5px solid #007bff; /* Điểm nhấn màu xanh */
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.3s;
+      }
+
+      .job-item:hover {
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .job-item h3 {
+        margin-top: 0;
+        margin-bottom: 10px;
+        color: #007bff;
+      }
+
+      .job-item p {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .job-item strong {
+        font-weight: 600;
+        color: #555;
+      }
+
+      .job-item .actions {
+        margin-top: 15px;
+        border-top: 1px dashed #eee;
+        padding-top: 10px;
+      }
+
+      .job-item .actions button {
+        margin-right: 10px;
+      }
+
+      hr {
+        border: 0;
+        height: 1px;
+        background-image: linear-gradient(
+          to right,
+          rgba(0, 0, 0, 0),
+          #ccc,
+          rgba(0, 0, 0, 0)
+        );
+        margin: 30px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Quản Lý Danh Sách Việc Làm</h1>
+
+      <section class="form-section">
+        <h2>Thêm / Cập Nhật Việc Làm</h2>
+        <form id="jobForm">
+          <input type="hidden" id="jobId" />
+
+          <div class="form-group">
+            <label for="title">Tiêu đề:</label>
+            <input
+              type="text"
+              id="title"
+              placeholder="Kỹ sư Phần mềm..."
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="company">Công ty:</label>
+            <input
+              type="text"
+              id="company"
+              placeholder="Tên công ty..."
+              required
+            />
+          </div>
+
+          <div class="form-group-inline">
+            <div class="form-group">
+              <label for="location">Địa điểm:</label>
+              <input
+                type="text"
+                id="location"
+                placeholder="Hà Nội, TP.HCM..."
+              />
+            </div>
+            <div class="form-group">
+              <label for="salary">Mức lương:</label>
+              <input type="text" id="salary" placeholder="15-25 triệu VND" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Mô tả:</label>
+            <textarea
+              id="description"
+              placeholder="Mô tả công việc chi tiết..."
+            ></textarea>
+          </div>
+
+          <button type="submit" id="submitButton" class="btn btn-primary">
+            Thêm Việc Làm
+          </button>
+        </form>
+      </section>
+
+      <hr />
+
+      <section class="list-section">
+        <h2>Danh Sách Việc Làm Hiện Có</h2>
+        <div id="jobList" class="job-list"></div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
